@@ -25,6 +25,8 @@ from .conftest import (
         ("setNormalMode", [], {"mode": 1}),
         ("setBoostMode", [], {"mode": 0}),
         ("setQuietMode", [], {"mode": 2}),
+        ("setTargetTemperature", [60], {"temp_set": 60}),
+        ("setTargetTemperature", [55.4], {"temp_set": 55}),
     ],
 )
 def test_control_operations_send_correct_payload(
@@ -192,3 +194,15 @@ def test_control_message_topic_format(mock_requests, mock_mqtt5_client_builder, 
     # Topic should be: ep/heat_pump/to_gw/{device_id}
     assert publish_packet.topic == f"ep/heat_pump/to_gw/{hws_id}"
     assert publish_packet.topic.startswith("ep/heat_pump/to_gw/")
+
+
+@pytest.mark.parametrize("bad_value", ["hot", None, True, [60]])
+def test_set_target_temperature_rejects_non_numbers(mocker, bad_value):
+    """A value that is not a number is refused before anything is sent."""
+    client = EmeraldHWS("test@example.com", "password")
+    send = mocker.patch.object(client, "sendControlMessage")
+
+    with pytest.raises(ValueError):
+        client.setTargetTemperature("hws-1111-aaaa-2222-bbbb", bad_value)
+
+    send.assert_not_called()

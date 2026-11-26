@@ -1371,6 +1371,23 @@ class EmeraldHWS:
         self.logger.debug("emeraldhws: Sending control message: quiet mode")
         self.sendControlMessage(id, {"mode": 2})
 
+    def setTargetTemperature(self, id, temperature):
+        """Sets the target temperature of the specified HWS
+        The unit has its own upper limit and pushes the old value back if asked for
+        more than it allows (70 went straight back to 60 in normal mode), so read
+        temp_set from the status afterwards rather than assuming the value stuck.
+        :param id: The UUID of the HWS to set the temperature on
+        :param temperature: Target temperature in degrees Celsius, rounded to whole
+            degrees
+        :raises ValueError: if temperature is not a number
+        """
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float)):
+            raise ValueError(f"temperature must be a number, got {temperature!r}")
+        self.logger.debug(
+            f"emeraldhws: Sending control message: target temperature {temperature}"
+        )
+        self.sendControlMessage(id, {"temp_set": int(round(temperature))})
+
     def isOn(self, id):
         """Returns true if the specified HWS is currently on
         :param id: The UUID of the HWS to query

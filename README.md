@@ -28,6 +28,10 @@ print(f"Current temperature: {status['last_state'].get('temp_current')}")
 
 # Turn on the hot water system
 client.turnOn(hws_id)
+
+# Set the target temperature (degrees C). The unit has its own upper limit and
+# will push a value back down if it is too high, so check temp_set afterwards.
+client.setTargetTemperature(hws_id, 60)
 ```
 
 ## Configuration Options
