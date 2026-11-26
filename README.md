@@ -26,6 +26,9 @@ hws_id = hws_list[0]
 status = client.getFullStatus(hws_id)
 print(f"Current temperature: {status['last_state'].get('temp_current')}")
 
+# Or read the temperatures directly (None until the unit has reported them)
+print(client.getCurrentTemperature(hws_id), client.getTargetTemperature(hws_id))
+
 # Turn on the hot water system
 client.turnOn(hws_id)
 

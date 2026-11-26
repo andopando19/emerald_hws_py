@@ -213,6 +213,44 @@ def test_current_mode():
     assert client.currentMode(hws_id) == 2
 
 
+def test_temperature_getters():
+    """Test retrieving the current and target temperature."""
+    client = EmeraldHWS("test@example.com", "password")
+    client.properties = copy.deepcopy(MOCK_PROPERTY_RESPONSE_SELF["info"]["property"])
+    client._setup_complete = True
+
+    hws_id = "hws-1111-aaaa-2222-bbbb"
+    client.properties[0]["heat_pump"][0]["last_state"]["temp_current"] = 57
+    client.properties[0]["heat_pump"][0]["last_state"]["temp_set"] = 60
+
+    assert client.getCurrentTemperature(hws_id) == 57
+    assert client.getTargetTemperature(hws_id) == 60
+
+
+@pytest.mark.parametrize("last_state", [None, {}])
+def test_temperature_getters_without_state(last_state):
+    """Test the getters return None when the unit has not reported state."""
+    client = EmeraldHWS("test@example.com", "password")
+    client.properties = copy.deepcopy(MOCK_PROPERTY_RESPONSE_SELF["info"]["property"])
+    client._setup_complete = True
+
+    hws_id = "hws-1111-aaaa-2222-bbbb"
+    client.properties[0]["heat_pump"][0]["last_state"] = last_state
+
+    assert client.getCurrentTemperature(hws_id) is None
+    assert client.getTargetTemperature(hws_id) is None
+
+
+def test_temperature_getters_nonexistent_hws():
+    """Test the getters return None for a heat pump that does not exist."""
+    client = EmeraldHWS("test@example.com", "password")
+    client.properties = copy.deepcopy(MOCK_PROPERTY_RESPONSE_SELF["info"]["property"])
+    client._setup_complete = True
+
+    assert client.getCurrentTemperature("no-such-hws") is None
+    assert client.getTargetTemperature("no-such-hws") is None
+
+
 def test_get_info():
     """Test retrieving identifying information for a heat pump."""
     client = EmeraldHWS("test@example.com", "password")

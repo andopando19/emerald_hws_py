@@ -1521,6 +1521,26 @@ class EmeraldHWS:
             return mode_status
         return None
 
+    def getCurrentTemperature(self, id):
+        """Returns the current water temperature in degrees Celsius, or None if the
+        unit has not reported one yet
+        :param id: The UUID of the HWS to query
+        """
+        full_status = self.getFullStatus(id)
+        if full_status and full_status.get("last_state"):
+            return full_status.get("last_state").get("temp_current")
+        return None
+
+    def getTargetTemperature(self, id):
+        """Returns the target temperature in degrees Celsius, or None if the unit
+        has not reported one yet
+        :param id: The UUID of the HWS to query
+        """
+        full_status = self.getFullStatus(id)
+        if full_status and full_status.get("last_state"):
+            return full_status.get("last_state").get("temp_set")
+        return None
+
     def getInfo(self, id):
         """Returns identifying details for the specified HWS
         :param id: The UUID of the HWS to query
