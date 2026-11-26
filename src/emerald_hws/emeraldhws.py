@@ -333,6 +333,20 @@ class EmeraldHWS:
             )
         return token
 
+    @staticmethod
+    def _ensureLastState(properties):
+        """Gives every heat pump a last_state dict.
+
+        The REST snapshot returns last_state as null for a unit the cloud has no
+        stored state for yet (a newly registered one, say). MQTT updates write into
+        last_state, so they need a dict there rather than None.
+        :param properties: the combined property list from the API
+        """
+        for prop in properties:
+            for heat_pump in prop.get("heat_pump") or []:
+                if not isinstance(heat_pump.get("last_state"), dict):
+                    heat_pump["last_state"] = {}
+
     def getAllHWS(self):
         """Interrogates the API to list out all hot water systems on the account
 
@@ -370,6 +384,7 @@ class EmeraldHWS:
         if isinstance(shared_property_data, list):
             combined_properties.extend(shared_property_data)
 
+        self._ensureLastState(combined_properties)
         with self._state_lock:
             self.properties = combined_properties
 
@@ -1141,6 +1156,8 @@ class EmeraldHWS:
                 heat_pumps = properties.get("heat_pump", [])
                 for heat_pump in heat_pumps:
                     if heat_pump["id"] == id:
+                        if not isinstance(heat_pump.get("last_state"), dict):
+                            heat_pump["last_state"] = {}
                         heat_pump["last_state"][key] = value
 
         # Call callback AFTER releasing lock to avoid potential deadlocks
